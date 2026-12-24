@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251f"><title>Mutfak Pro</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><meta name="description" content="Mutfak dolabı tasarım, kesim listesi ve maliyet uygulaması."><style>
+:root{--bg:#f3f5f2;--ink:#17251f;--muted:#66736b;--line:#dce3dd;--green:#1f6b4a;--gold:#c69b52;--card:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,Arial}header{background:#17251f;color:white;padding:18px max(18px,calc((100vw - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header h1{margin:0;font-size:23px;letter-spacing:.4px}header small{color:#c5d3c9}.wrap{max-width:1200px;margin:auto;padding:20px}.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 18px}.tabs button,.btn{border:0;border-radius:10px;padding:11px 15px;background:#e4eae5;color:var(--ink);font-weight:650;cursor:pointer;white-space:nowrap}.tabs button.active,.btn.primary{background:var(--green);color:white}.btn.dark{background:#17251f;color:#fff}.grid{display:grid;grid-template-columns: minmax(270px,350px) 1fr;gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 3px 14px #1a33200a}.card h2{font-size:17px;margin:0 0 14px}.field{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:10px;margin:10px 0}.field label{font-size:13px;color:var(--muted)}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}.field input{width:112px}.hint{font-size:12px;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.preview{min-height:320px;background:linear-gradient(135deg,#edf2ed,#e2e9e3);border-radius:12px;display:grid;place-items:center;overflow:hidden}.preview svg{width:100%;height:auto;max-height:420px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.metric{background:#f4f7f4;border-radius:12px;padding:12px}.metric b{display:block;font-size:19px}.metric span{font-size:11px;color:var(--muted)}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650;background:#f7f9f7}.tablewrap{overflow:auto;max-height:420px}.hidden{display:none!important}.pill{font-size:11px;background:#e8f1eb;color:#246444;border-radius:99px;padding:4px 8px}.notice{padding:11px 13px;background:#fff7e8;border:1px solid #f0dfbb;border-radius:10px;font-size:12px;color:#705523;margin-top:12px}.total{font-size:25px;font-weight:800}.section{margin-top:18px}.righthead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.righthead h2{margin:0}.foot{color:var(--muted);font-size:11px;margin:20px 2px}@media(max-width:800px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.wrap{padding:13px}header{padding:15px}.field{grid-template-columns:1fr 120px}.field input{width:120px}}@media print{header,.tabs,.no-print,.leftpanel{display:none!important}.wrap{max-width:none;padding:0}.grid{display:block}.card{box-shadow:none;border:0}.tablewrap{max-height:none;overflow:visible}}
+
+#preview{position:relative}#preview canvas{width:100%;height:430px;display:block;touch-action:none}
+#planCanvas .cab{cursor:grab}#planCanvas .cab:active{cursor:grabbing}
+@media(max-width:800px){#preview canvas{height:320px}}
+</style></head><body><header><div><h1>▰ MUTFAK PRO</h1><small>3D tasarım · üretim hesabı · maliyet</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="installApp" hidden>Uygulamayı yükle</button><button class="btn" id="exportProject">Projeyi yedekle</button><button class="btn" id="importProject">Yedek aç</button><input id="importFile" type="file" accept="application/json" hidden><span class="pill">Android · Windows · Çevrimdışı</span></div></header><main class="wrap"><nav class="tabs no-print"><button class="active" data-tab="design">Tasarım</button><button data-tab="cut">Kesim listesi</button><button data-tab="hardware">Aksesuar</button><button data-tab="cost">Maliyet</button><button data-tab="assembly">Montaj / CNC</button></nav>
+<section id="design" class="tab"><div class="grid"><aside class="card leftpanel"><h2>Proje ve ölçüler</h2><div class="field"><label>Proje adı</label><input id="project" value="Yeni Mutfak"></div><div class="field"><label>Mutfak tipi</label><select id="layout"><option value="straight">Düz mutfak</option><option value="l">L mutfak</option><option value="u">U mutfak</option></select></div><div class="field"><label>Arka duvar (mm)</label><input id="width" type="number" value="3000" min="600"></div>
+<div class="field"><label>Sol dönüş (mm)</label><input id="leftRun" type="number" value="1800" min="600"></div>
+<div class="field"><label>Sağ dönüş (mm)</label><input id="rightRun" type="number" value="1800" min="600"></div><div class="field"><label>Alt dolap yüksekliği (mm)</label><input id="baseH" type="number" value="720" min="500"></div><div class="field"><label>Alt dolap derinliği (mm)</label><input id="baseD" type="number" value="560" min="300"></div><div class="field"><label>Üst dolap yüksekliği (mm)</label><input id="upperH" type="number" value="720" min="300"></div><div class="field"><label>Üst dolap derinliği (mm)</label><input id="upperD" type="number" value="330" min="200"></div><div class="field"><label>Tezgâh kalınlığı (mm)</label><input id="topT" type="number" value="38" min="10"></div><div class="field"><label>Modül genişliği (mm)</label><input id="moduleW" type="number" value="600" min="150"></div><div class="field"><label>Gövde malzemesi</label><select id="material"><option>MDFLAM 18 mm</option><option>Ham MDF 18 mm</option><option>Lake MDF 18 mm</option></select></div><div class="field"><label>Arkalık (mm)</label><input id="backT" type="number" value="8" min="3"></div><div class="field"><label>Levha boyutu</label><select id="sheet"><option value="2800x2070">2800 × 2070 mm</option><option value="2440x1220">2440 × 1220 mm</option><option value="custom">Özel / 2800 × 2070</option></select></div><div class="field"><label>Kesim payı (mm)</label><input id="kerf" type="number" value="4" min="0"></div><div class="actions"><button class="btn primary" id="generate">Çizimi ve hesapları oluştur</button><button class="btn" id="reset">Sıfırla</button></div><p class="hint">Ölçüler milimetredir. Modül genişlikleri otomatik bölünür; son modül kalan ölçüyü alır.</p></aside><div><div class="card"><div class="righthead"><h2>3D önizleme</h2><span class="pill">Parametrik görünüm</span></div><div class="preview" id="preview"></div>
+<div class="actions no-print" style="margin-top:10px">
+<button class="btn" id="viewReset">Görünümü sıfırla</button><span class="hint">Fare / parmakla sürükle: döndür · tekerlek / iki parmak: yakınlaştır</span>
+</div>
+<div class="section card no-print">
+<h2>Modül yerleşimi (sürükle-bırak)</h2>
+<p class="hint">Modülü tutup plan alanında konumlandırın. Köşe ve tesisat boşluklarını üretim öncesi ayrıca kontrol edin.</p>
+<div id="dragPalette" class="actions"></div>
+<svg id="planCanvas" viewBox="0 0 760 330" style="width:100%;background:#f4f7f4;border:1px solid #dce3dd;border-radius:12px;touch-action:none"></svg>
+</div><div class="metrics" id="metrics"></div></div><div class="notice">Önemli: Bu sürüm ön tasarım ve yaklaşık üretim hesabı içindir. Köşe dolabı, fırın/bulaşık makinesi boşluğu, kapak bindirmesi, kenar bandı, CNC takım yolu ve bağlantı delikleri henüz atölye standardına göre doğrulanmalıdır. Üretimden önce ölçüleri kontrol edin.</div></div></div></section>
+<section id="cut" class="tab hidden"><div class="card"><div class="righthead"><h2>Kesim listesi</h2><button class="btn no-print" id="pdfCut">PDF / Yazdır</button></div><div class="tablewrap"><table id="cutTable"></table></div></div></section>
+<section id="hardware" class="tab hidden"><div class="card"><div class="righthead"><h2>Aksesuar ve hırdavat listesi</h2><button class="btn no-print" id="csvHardware">Excel uyumlu CSV</button></div><div class="tablewrap"><table id="hardwareTable"></table></div><p class="hint">Adetler modül ve varsayılan kapak/çekmece kabulüne göre yaklaşık hesaplanır; gerçek donanım seçimine göre düzenleyin.</p></div></section>
+<section id="cost" class="tab hidden"><div class="grid"><div class="card"><h2>Birim fiyatlar (₺)</h2><div class="field"><label>Levha fiyatı</label><input id="sheetPrice" type="number" value="1800"></div><div class="field"><label>Kapak / m²</label><input id="doorPrice" type="number" value="2400"></div><div class="field"><label>Tezgâh / metre</label><input id="counterPrice" type="number" value="2200"></div><div class="field"><label>Menteşe (adet)</label><input id="hingePrice" type="number" value="35"></div><div class="field"><label>Çekmece ray seti</label><input id="runnerPrice" type="number" value="450"></div><div class="field"><label>Diğer aksesuar</label><input id="otherPrice" type="number" value="1200"></div><div class="field"><label>İşçilik (₺)</label><input id="labor" type="number" value="6000"></div><div class="field"><label>Montaj / nakliye (₺)</label><input id="install" type="number" value="2500"></div><div class="field"><label>Fire oranı (%)</label><input id="waste" type="number" value="12"></div><div class="field"><label>Kâr oranı (%)</label><input id="profit" type="number" value="25"></div><button class="btn primary" id="recalc">Maliyeti hesapla</button></div><div class="card"><h2>Maliyet özeti</h2><div id="costSummary"></div><div class="actions"><button class="btn" id="csvCost">Excel maliyet CSV</button><button class="btn dark" id="printCost">Maliyet raporu PDF</button></div></div></div></section>
+<section id="assembly" class="tab hidden"><div class="grid"><div class="card"><h2>Montaj ve delik şablonları</h2>
+<div class="field"><label>Menteşe tası çapı (mm)</label><input id="hingeCup" type="number" value="35"></div>
+<div class="field"><label>Menteşe kenar payı (mm)</label><input id="hingeEdge" type="number" value="22.5"></div>
+<div class="field"><label>Menteşe üst/alt payı (mm)</label><input id="hingeInset" type="number" value="100"></div>
+<div class="field"><label>Minifix merkez payı (mm)</label><input id="minifixEdge" type="number" value="34"></div>
+<div id="assemblyText"></div>
+<div id="drillPreview" class="tablewrap"></div>
+<div class="actions"><button class="btn no-print" id="printAssembly">Montaj föyünü PDF yazdır</button><button class="btn no-print" id="drillCsv">Delik koordinat CSV</button><button class="btn no-print" id="drillDxf">Delik şablonu DXF</button></div></div><div class="card"><h2>Kesim optimizasyonu ve CNC</h2>
+<div class="field"><label>Takım çapı (mm)</label><input id="toolDia" type="number" value="6"></div>
+<div class="field"><label>Güvenli Z (mm)</label><input id="safeZ" type="number" value="10"></div>
+<div class="field"><label>Kesim Z (mm)</label><input id="cutZ" type="number" value="-18"></div>
+<div class="field"><label>İlerleme (mm/dk)</label><input id="feed" type="number" value="1800"></div>
+<div class="field"><label>Devir (RPM)</label><input id="rpm" type="number" value="18000"></div>
+<div class="field"><label>Makine sıfırı</label><select id="origin"><option value="lower-left">Sol alt</option><option value="upper-left">Sol üst</option></select></div>
+<div id="nestPreview"></div><div id="cncInfo"></div>
+<div class="actions"><button class="btn primary" id="optimizeCut">Kesimi optimize et</button><button class="btn" id="dxfCut">Levha DXF indir</button><button class="btn" id="gcodeCut">G-code indir</button><button class="btn" id="cncCsv">CNC parça CSV indir</button><button class="btn" id="fullCsv">Tüm kesim listesini indir</button></div>
+<div class="notice">G-code genel GRBL tarzı örnek çıktıdır. Takım telafisi, vakum/bağlama, köprü (tab), paso stratejisi, spindle kontrolü ve makine koordinatları makinenize göre doğrulanmadan tezgâhta çalıştırmayın. İlk denemeyi malzemesiz ve spindle kapalı kuru çalıştırın.</div></div></div></section>
+<p class="foot">Mutfak Pro · Android ve Windows üzerinde kurulabilir. Proje ayarları bu cihazın tarayıcısında otomatik saklanır. Yedekle ile proje dosyanızı dışa aktarabilirsiniz. Ölçü ve fiyatlar örnektir.</p></main><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
+const $=id=>document.getElementById(id);let parts=[],modules=[],hardware=[],last={};const val=id=>Math.max(0,Number($(id).value)||0);const fmt=n=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(n);function csv(name,rows){let s='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}function header(cols){return '<thead><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead>'}function generate(){let W=val('width'),H=val('baseH'),D=val('baseD'),UH=val('upperH'),UD=val('upperD'),T=18,B=val('backT'),mw=Math.max(150,val('moduleW')),n=Math.max(1,Math.ceil(W/mw));modules=[];parts=[];for(let i=0;i<n;i++){let w=i===n-1?W-mw*(n-1):mw;if(w<=0)continue;let id='M'+String(i+1).padStart(2,'0');modules.push({id,w});let inner=w-2*T;parts.push([id+' Yan',D,H,T,2,'Gövde']);parts.push([id+' Alt',inner,D,T,1,'Gövde']);parts.push([id+' Üst',inner,D,T,1,'Gövde']);if(i===0||i===n-1)parts.push([id+' Raf',inner,D-20,T,1,'Raf']);parts.push([id+' Arkalık',w-4,H-4,B,1,'Arkalık']);parts.push([id+' Kapak',w-3,H-3,18,1,'Kapak']);let uw=Math.min(w,Math.max(150,mw));parts.push([id+' Üst Yan',UD,UH,T,2,'Üst gövde']);parts.push([id+' Üst Alt',uw-2*T,UD,T,1,'Üst gövde']);parts.push([id+' Üst Tabla',uw-2*T,UD,T,1,'Üst gövde']);parts.push([id+' Üst Kapak',uw-3,UH-3,18,1,'Üst kapak']);}let totalArea=parts.reduce((s,p)=>s+p[2]*p[3]*p[4]/1e6,0);let doorArea=parts.filter(p=>p[5].includes('Kapak')).reduce((s,p)=>s+p[2]*p[3]/1e6,0);let sheet= $('sheet').value==='2440x1220'?[2440,1220]:[2800,2070];let sheetArea=sheet[0]*sheet[1]/1e6;let sheets=Math.ceil(totalArea/sheetArea*1.12);hardware=[['Menteşe',modules.length*2,'adet'],['Çekmece ray seti',0,'set'],['Ayarlı ayak',modules.length*4,'adet'],['Askı aparatı',Math.ceil(modules.length/2)*2,'adet'],['Kulplar',modules.length*2,'adet'],['Vida (yaklaşık)',modules.length*24,'adet'],['Kenar bandı',Math.ceil(W*0.012+H*modules.length*0.004),'metre']];last={W,H,D,UH,UD,T,B,totalArea,doorArea,sheet,sheets};render();}function render(){let {W,H,D,UH,UD,totalArea,doorArea,sheet,sheets}=last;let scale=600/Math.max(W,1),baseW=W*scale,baseH=H*scale*.42,upH=UH*scale*.42;let x0=50,y0=255;let svg=`<svg viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#f5f0e5"/><stop offset="1" stop-color="#d9cdb8"/></linearGradient></defs><path d="M35 325 L670 325 L620 365 L0 365Z" fill="#d5ddd6"/><g transform="translate(${x0},${y0}) scale(${scale},${scale*.42})">`;let x=0;modules.forEach((m,i)=>{let w=m.w;svg+=`<rect x="${x}" y="0" width="${w}" height="${H}" fill="url(#g)" stroke="#5d685f" stroke-width="3"/><rect x="${x+4}" y="4" width="${w-8}" height="${H-8}" fill="none" stroke="#b3a58e" stroke-width="2"/><rect x="${x+5}" y="5" width="${w-10}" height="${H-10}" fill="none" stroke="#8d806c" stroke-width="1"/><circle cx="${x+w-25}" cy="${H/2}" r="5" fill="#9c8150"/>`;x+=w});svg+=`<rect x="-8" y="-14" width="${W+16}" height="14" fill="#5a5145"/><g transform="translate(0,${-UH-30})">`;x=0;modules.forEach(m=>{svg+=`<rect x="${x}" y="0" width="${m.w}" height="${UH}" fill="url(#g)" stroke="#5d685f" stroke-width="3"/><rect x="${x+5}" y="5" width="${m.w-10}" height="${UH-10}" fill="none" stroke="#9f927e" stroke-width="3"/><circle cx="${x+m.w-24}" cy="${UH/2}" r="5" fill="#9c8150"/>`;x+=m.w});svg+=`</g></g><text x="50" y="28" fill="#34443a" font-size="14">Üst dolaplar</text><text x="50" y="355" fill="#34443a" font-size="14">Alt dolaplar · ${W} mm</text></svg>`;$('preview').innerHTML=svg;$('metrics').innerHTML=`<div class="metric"><b>${modules.length}</b><span>Alt / üst modül</span></div><div class="metric"><b>${fmt(totalArea)} m²</b><span>Toplam panel alanı</span></div><div class="metric"><b>${sheets}</b><span>Tahmini levha</span></div><div class="metric"><b>${fmt(doorArea)} m²</b><span>Kapak alanı</span></div>`;$('cutTable').innerHTML=header(['Parça','En (mm)','Boy (mm)','Kalınlık (mm)','Adet','Grup'])+'<tbody>'+parts.map(p=>'<tr>'+p.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>';$('hardwareTable').innerHTML=header(['Aksesuar','Miktar','Birim'])+'<tbody>'+hardware.map(p=>'<tr>'+p.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>';$('assemblyText').innerHTML='<ol>'+modules.map(m=>`<li><b>${m.id} (${m.w} mm)</b>: Yan panelleri alt ve üst tablaya dik birleştirin. Arkalığı gönye kontrolünden sonra sabitleyin. Kapak boşluklarını eşitleyin; menteşe konumunu seçilen menteşe teknik föyüne göre delin.</li>`).join('')+'</ol><p>Montaj sırası: alt gövde → arkalık → ayak ve terazileme → üst gövde askıları → tezgâh → kapak ve kulplar.</p>';$('cncInfo').innerHTML=`<p><b>${parts.length}</b> satır parça verisi hazır.</p><p>Levha referansı: ${sheet[0]} × ${sheet[1]} mm · Kesim payı: ${val('kerf')} mm</p><p>Bu prototip gerçek nesting optimizasyonu veya makine G-code'u üretmez.</p>`;cost();}function cost(){if(!parts.length)return;let sheetPrice=val('sheetPrice'),doorPrice=val('doorPrice'),counterPrice=val('counterPrice'),hinge=val('hingePrice'),runner=val('runnerPrice'),other=val('otherPrice'),labor=val('labor'),install=val('install'),waste=val('waste')/100,profit=val('profit')/100;let sheetCost=last.sheets*sheetPrice,doorCost=last.doorArea*doorPrice,counter=last.W/1000*counterPrice,hardwareCost=hardware[0][1]*hinge+hardware[1][1]*runner+other;let sub=sheetCost+doorCost+counter+hardwareCost+labor+install,fire=sub*waste,total=sub+fire,sale=total*(1+profit);$('costSummary').innerHTML=`<div class="metrics"><div class="metric"><b>₺${fmt(sheetCost)}</b><span>Levha</span></div><div class="metric"><b>₺${fmt(doorCost)}</b><span>Kapak</span></div><div class="metric"><b>₺${fmt(hardwareCost)}</b><span>Hırdavat</span></div><div class="metric"><b>₺${fmt(labor+install)}</b><span>İşçilik + montaj</span></div></div><table><tbody><tr><td>Tezgâh</td><td>₺${fmt(counter)}</td></tr><tr><td>Ara toplam</td><td>₺${fmt(sub)}</td></tr><tr><td>Fire (${fmt(waste*100)}%)</td><td>₺${fmt(fire)}</td></tr><tr><td><b>Tahmini maliyet</b></td><td><b>₺${fmt(total)}</b></td></tr></tbody></table><div class="section"><span class="hint">Önerilen satış fiyatı · %${fmt(profit*100)} kâr</span><div class="total">₺${fmt(sale)}</div></div>`;window.costRows=[['Kalem','Tutar (TL)'],['Levha',sheetCost],['Kapak',doorCost],['Tezgâh',counter],['Hırdavat',hardwareCost],['İşçilik',labor],['Montaj/nakliye',install],['Fire',fire],['Tahmini maliyet',total],['Satış fiyatı',sale]];}function cutRows(){return [['Parça','En mm','Boy mm','Kalınlık mm','Adet','Grup'],...parts]}$('generate').onclick=generate;$('recalc').onclick=cost;$('reset').onclick=()=>location.reload();document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(!parts.length)generate()});$('pdfCut').onclick=()=>window.print();$('printCost').onclick=()=>window.print();$('printAssembly').onclick=()=>window.print();$('csvHardware').onclick=()=>csv('mutfak-pro-aksesuar.csv',[['Aksesuar','Miktar','Birim'],...hardware]);$('csvCost').onclick=()=>csv('mutfak-pro-maliyet.csv',window.costRows||[]);$('cncCsv').onclick=()=>csv('mutfak-pro-cnc-parca.csv',cutRows());$('fullCsv').onclick=()=>csv('mutfak-pro-kesim-listesi.csv',cutRows());loadState();generate();
+const saveIds=['project','layout','width','leftRun','rightRun','hingeCup','hingeEdge','hingeInset','minifixEdge','toolDia','safeZ','cutZ','feed','rpm','origin','baseH','baseD','upperH','upperD','topT','moduleW','material','backT','sheet','kerf','sheetPrice','doorPrice','counterPrice','hingePrice','runnerPrice','otherPrice','labor','install','waste','profit'];
+function saveState(){try{const d={};saveIds.forEach(id=>{if($(id))d[id]=$(id).value});localStorage.setItem('mutfakProState',JSON.stringify(d));}catch(e){}}
+function loadState(){try{const d=JSON.parse(localStorage.getItem('mutfakProState')||'{}');Object.entries(d).forEach(([id,v])=>{if($(id))$(id).value=v});}catch(e){}}
+saveIds.forEach(id=>{if($(id))$(id).addEventListener('change',()=>{saveState();if(parts.length)generate()})});
+const originalGenerate=generate;generate=function(){originalGenerate();saveState();};
+$('exportProject').onclick=()=>{const d={app:'Mutfak Pro',version:1,values:Object.fromEntries(saveIds.map(id=>[id,$(id)?.value??'']))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='mutfak-pro-proje.json';a.click();URL.revokeObjectURL(a.href);};
+$('importProject').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());Object.entries(d.values||d).forEach(([id,v])=>{if($(id))$(id).value=v});generate();alert('Proje yedeği yüklendi.');}catch(err){alert('Yedek dosyası okunamadı.');}e.target.value='';};
+let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installApp').hidden=false;});
+$('installApp').onclick=async()=>{if(!installPrompt){alert('Tarayıcı menüsünden Uygulamayı yükle veya Ana ekrana ekle seçeneğini kullanın.');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installApp').hidden=true;};
+loadState();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// ===== Mutfak Pro Advanced: 3D, yerleşim, nesting, DXF, drill templates =====
+let scene3d=null, camera3d=null, renderer3d=null, orbit={rx:-0.42,ry:0.68,zoom:1.0}, drag3d=null;
+let placedModules=[], nesting=[], drillRows=[];
+function mm(n){return Math.max(0,Number(n)||0)}
+function build3D(){
+ const host=$('preview'); if(!window.THREE){host.innerHTML='<p>3D motoru yüklenemedi. İnternet bağlantısını kontrol edin.</p>';return;}
+ host.innerHTML=''; const T=THREE;
+ scene3d=new T.Scene();scene3d.background=new T.Color(0xe8eee9);
+ camera3d=new T.PerspectiveCamera(42,1,1,30000);
+ renderer3d=new T.WebGLRenderer({antialias:true});renderer3d.setPixelRatio(Math.min(devicePixelRatio||1,2));host.appendChild(renderer3d.domElement);
+ scene3d.add(new T.HemisphereLight(0xffffff,0x68776c,2));
+ const light=new T.DirectionalLight(0xffffff,2.1);light.position.set(4000,5000,3500);scene3d.add(light);
+ const floor=new T.GridHelper(6000,30,0x9aa99e,0xcbd5cd);floor.position.y=-2;scene3d.add(floor);
+ const group=new T.Group();scene3d.add(group);window.kitchenGroup=group;
+ const matBody=new T.MeshStandardMaterial({color:0xc9b99d,roughness:.72});
+ const matDoor=new T.MeshStandardMaterial({color:0xe9e5dc,roughness:.48});
+ const matTop=new T.MeshStandardMaterial({color:0x55514b,roughness:.3});
+ const matDark=new T.MeshStandardMaterial({color:0x8e9b91,roughness:.7});
+ function box(x,y,z,w,h,d,mat){let m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x+w/2,y+h/2,z+d/2);group.add(m);return m;}
+ function runModules(runX,runZ,orientation,runWidth,baseH,baseD,upperH,upperD,topT){
+   const count=Math.max(1,Math.ceil(runWidth/Math.max(150,mm($('moduleW').value))));
+   for(let i=0;i<count;i++){
+    let w=i===count-1?runWidth-(count-1)*Math.max(150,mm($('moduleW').value)):Math.max(150,mm($('moduleW').value));
+    if(w<=0)continue;let x=runX+(orientation==='x'?i*(runWidth/count):0),z=runZ+(orientation==='z'?i*(runWidth/count):0),seg=runWidth/count;
+    let ww=orientation==='x'?seg:baseD,dd=orientation==='x'?baseD:seg;
+    box(x,0,z,ww,baseH,dd,matBody);
+    box(x+ (orientation==='x'?5:5),5,z+5,Math.max(10,ww-10),Math.max(10,baseH-10),Math.max(10,dd-10),matDoor);
+    box(x,-topT,z,ww,topT,dd,matTop);
+    let ux=x,uz=z,uw=orientation==='x'?seg:upperD,ud=orientation==='x'?upperD:seg;
+    box(ux,baseH+650,uz,uw,upperH,ud,matBody);
+    box(ux+5,baseH+655,uz+5,Math.max(10,uw-10),Math.max(10,upperH-10),Math.max(10,ud-10),matDoor);
+   }
+ }
+ const W=mm($('width').value),L=mm($('leftRun')?.value||1800),R=mm($('rightRun')?.value||1800);
+ const H=mm($('baseH').value),D=mm($('baseD').value),UH=mm($('upperH').value),UD=mm($('upperD').value),TT=mm($('topT').value);
+ const layout=$('layout').value;
+ runModules(0,0,'x',W,H,D,UH,UD,TT);
+ if(layout==='l'||layout==='u')runModules(0,D,'z',L,H,D,UH,UD,TT);
+ if(layout==='u')runModules(Math.max(0,W-D),D,'z',R,H,D,UH,UD,TT);
+ group.rotation.y=orbit.ry;group.rotation.x=orbit.rx;group.scale.setScalar(orbit.zoom);
+ const maxDim=Math.max(W,L,R,D)*1.6;camera3d.position.set(maxDim*.9,maxDim*.85,maxDim*1.35);camera3d.lookAt(W/2,H/2,layout==='straight'?D/2:D/2);
+ function resize(){const w=host.clientWidth,h=host.clientHeight||430;renderer3d.setSize(w,h);camera3d.aspect=w/h;camera3d.updateProjectionMatrix();renderer3d.render(scene3d,camera3d);}
+ resize();renderer3d.render(scene3d,camera3d);
+ if(!renderer3d.domElement.dataset.bound){
+  const c=renderer3d.domElement;c.dataset.bound='1';
+  c.addEventListener('pointerdown',e=>{drag3d={x:e.clientX,y:e.clientY,rx:orbit.rx,ry:orbit.ry};c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(!drag3d)return;orbit.ry=drag3d.ry+(e.clientX-drag3d.x)*.008;orbit.rx=Math.max(-1.35,Math.min(.2,drag3d.rx+(e.clientY-drag3d.y)*.006));group.rotation.y=orbit.ry;group.rotation.x=orbit.rx;renderer3d.render(scene3d,camera3d)});
+  c.addEventListener('pointerup',()=>drag3d=null);c.addEventListener('pointercancel',()=>drag3d=null);
+  c.addEventListener('wheel',e=>{e.preventDefault();orbit.zoom=Math.max(.35,Math.min(2.5,orbit.zoom*(e.deltaY>0?.92:1.08)));group.scale.setScalar(orbit.zoom);renderer3d.render(scene3d,camera3d)},{passive:false});
+ }
+}
+$('viewReset').onclick=()=>{orbit={rx:-.42,ry:.68,zoom:1};build3D()};
+function drawPlan(){
+ const svg=$('planCanvas');if(!svg)return;
+ const W=mm($('width').value),L=mm($('leftRun')?.value||1800),R=mm($('rightRun')?.value||1800),layout=$('layout').value;
+ const scale=Math.min(620/Math.max(W,L,R,1),220/Math.max(L,1));let x0=65,y0=45,th=38;
+ let paths=[];
+ paths.push(`<rect x="${x0}" y="${y0}" width="${W*scale}" height="${th}" rx="5" fill="#b9c9bd" stroke="#486453"/>`);
+ if(layout==='l'||layout==='u')paths.push(`<rect x="${x0}" y="${y0+th}" width="${th}" height="${L*scale}" rx="5" fill="#b9c9bd" stroke="#486453"/>`);
+ if(layout==='u')paths.push(`<rect x="${x0+W*scale-th}" y="${y0+th}" width="${th}" height="${R*scale}" rx="5" fill="#b9c9bd" stroke="#486453"/>`);
+ let palette=modules.map((m,i)=>`<g class="cab" data-index="${i}" transform="translate(${x0+i*70},${y0+100})"><rect width="62" height="42" rx="5" fill="#1f6b4a"/><text x="31" y="26" text-anchor="middle" fill="white" font-size="11">${m.id}</text></g>`).join('');
+ svg.innerHTML=`<text x="65" y="25" fill="#53645a" font-size="12">Plan görünüşü · ölçüler mm</text>${paths.join('')}<g id="placed">${placedModules.map(p=>`<g class="cab" data-place="${p.i}" transform="translate(${p.x},${p.y})"><rect width="${p.w}" height="${p.h}" rx="4" fill="#1f6b4a" stroke="#fff" stroke-width="2"/><text x="${p.w/2}" y="${p.h/2+4}" text-anchor="middle" fill="white" font-size="11">${p.id}</text></g>`).join('')}</g><g id="palette">${palette}</g>`;
+ svg.querySelectorAll('[data-index]').forEach(el=>{el.addEventListener('pointerdown',e=>{const i=+el.dataset.index;let m=modules[i];let p={i,id:m.id,x:100,y:100,w:Math.max(38,m.w*scale*.12),h:30};placedModules.push(p);drawPlan();});});
+ svg.querySelectorAll('[data-place]').forEach(el=>{el.addEventListener('pointerdown',e=>{const p=placedModules[+el.dataset.place];const start={x:e.clientX,y:e.clientY,px:p.x,py:p.y};el.setPointerCapture(e.pointerId);el.onpointermove=ev=>{let b=svg.getBoundingClientRect();p.x=Math.max(55,Math.min(700,start.px+(ev.clientX-start.x)*760/b.width));p.y=Math.max(40,Math.min(280,start.py+(ev.clientY-start.y)*330/b.height));el.setAttribute('transform',`translate(${p.x},${p.y})`)};el.onpointerup=()=>{el.onpointermove=null;};});});
+}
+function buildNesting(){
+ const [sw,sh]=last.sheet,kerf=mm($('kerf').value);let items=[];
+ parts.forEach(p=>{for(let q=0;q<p[4];q++)items.push({name:p[0],w:p[1]+kerf,h:p[2]+kerf,t:p[3],group:p[5]})});
+ items.sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h));
+ nesting=[];let sheets=[];
+ for(const item of items){
+  let placed=false;
+  for(let si=0;si<sheets.length&&!placed;si++){
+   let s=sheets[si];for(let rot of [false,true]){
+    let w=rot?item.h:item.w,h=rot?item.w:item.h;
+    let best=null;
+    for(let y=0;y<=sh-h;y+=Math.max(1,kerf||1)){for(let x=0;x<=sw-w;x+=Math.max(1,kerf||1)){
+      if(s.some(r=>x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y))continue;
+      best={x,y,w,h,rot};break;}if(best)break;}
+    if(best){s.push({...best,name:item.name,t:item.t,group:item.group});nesting.push({...best,sheet:si+1,name:item.name,t:item.t,group:item.group});placed=true;break;}
+   }
+  }
+  if(!placed){
+   let s=[];sheets.push(s);let candidates=[{w:item.w,h:item.h,rot:false},{w:item.h,h:item.w,rot:true}].filter(a=>a.w<=sw&&a.h<=sh).sort((a,b)=>a.w*a.h-b.w*b.h);
+   if(!candidates.length)continue;let c=candidates[0];s.push({x:0,y:0,w:c.w,h:c.h,rot:c.rot,name:item.name,t:item.t,group:item.group});nesting.push({x:0,y:0,...c,sheet:sheets.length,name:item.name,t:item.t,group:item.group});
+  }
+ }
+ const used=sheets.reduce((a,s)=>a+s.reduce((b,r)=>b+r.w*r.h,0),0),total=sheets.length*sw*sh;
+ $('nestPreview').innerHTML=`<p><b>${sheets.length} levha</b> · Alan kullanım oranı: %${total?Math.round(used/total*100):0}</p>`+sheets.map((s,i)=>`<div style="border:1px solid #ccd5ce;padding:8px;margin:8px 0;border-radius:8px"><b>Levha ${i+1}</b><div style="display:flex;flex-wrap:wrap;gap:4px">${s.map(r=>`<span class="pill">${r.name}: ${Math.round(r.w)}×${Math.round(r.h)}</span>`).join('')}</div></div>`).join('');
+ $('cncInfo').innerHTML=`<p><b>${nesting.length}</b> parça yerleşti · <b>${sheets.length}</b> levha kullanıldı. Rotasyonlu basit dikdörtgen yerleşim sezgiseli kullanılır; testere kesim sırası / ortak hat kesimi değildir.</p><p>Levha: ${sw}×${sh} mm · Kesim payı ${kerf} mm.</p>`;
+ return sheets;
+}
+function dxfString(rects,circles=[]){
+ let s='0\nSECTION\n2\nENTITIES\n';
+ const line=(x1,y1,x2,y2)=>`0\nLINE\n8\nCUT\n10\n${x1}\n20\n${y1}\n30\n0\n11\n${x2}\n21\n${y2}\n31\n0\n`;
+ rects.forEach(r=>{let x=r.x,y=r.y,w=r.w,h=r.h;s+=line(x,y,x+w,y)+line(x+w,y,x+w,y+h)+line(x+w,y+h,x,y+h)+line(x,y+h,x,y)});
+ circles.forEach(c=>{s+=`0\nCIRCLE\n8\nDRILL\n10\n${c.x}\n20\n${c.y}\n30\n0\n40\n${c.r}\n`});
+ return s+'0\nENDSEC\n0\nEOF\n';
+}
+function downloadText(name,text,mime='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;a.click();URL.revokeObjectURL(a.href);}
+$('optimizeCut').onclick=()=>{buildNesting();};
+$('dxfCut').onclick=()=>{if(!nesting.length)buildNesting();downloadText('mutfak-pro-levha-kesim.dxf',dxfString(nesting),'application/dxf');};
+$('gcodeCut').onclick=()=>{
+ if(!nesting.length)buildNesting();
+ let f=mm($('feed').value),z=mm($('cutZ').value),safe=mm($('safeZ').value),rpm=mm($('rpm').value);
+ let lines=['(MUTFAK PRO - GENERIC GRBL TEMPLATE)','(VERIFY MACHINE, TOOL, HOLD-DOWN, WORK ZERO AND DEPTH BEFORE USE)','G21','G90','G17',`G0 Z${safe}`,`M3 S${rpm}`];
+ nesting.forEach((r,i)=>{let x=r.x,y=r.y,w=r.w,h=r.h;lines.push(`(PANEL ${i+1}: ${r.name})`,`G0 X${x.toFixed(3)} Y${y.toFixed(3)}`,`G1 Z${z.toFixed(3)} F${f}`,`G1 X${(x+w).toFixed(3)} Y${y.toFixed(3)} F${f}`,`G1 X${(x+w).toFixed(3)} Y${(y+h).toFixed(3)}`,`G1 X${x.toFixed(3)} Y${(y+h).toFixed(3)}`,`G1 X${x.toFixed(3)} Y${y.toFixed(3)}`,`G0 Z${safe}`);});
+ lines.push('M5','G0 Z'+safe,'M30');downloadText('mutfak-pro-grbl-ornek.nc',lines.join('\n'));
+};
+function createDrills(){
+ drillRows=[];const cup=mm($('hingeCup').value)||35,edge=mm($('hingeEdge').value)||22.5,inset=mm($('hingeInset').value)||100,mini=mm($('minifixEdge').value)||34;
+ modules.forEach(m=>{
+  let doorW=m.w-3,doorH=last.H-3;
+  [inset,doorH-inset].forEach(y=>drillRows.push({part:m.id+' Kapak',type:'Menteşe tası',x:edge,y,diameter:cup,depth:13}));
+  drillRows.push({part:m.id+' Yan',type:'Minifix bağlantı',x:mini,y:mini,diameter:15,depth:12});
+  drillRows.push({part:m.id+' Yan',type:'Raf pimi',x:32,y:Math.round(doorH/2),diameter:5,depth:10});
+ });
+ $('drillPreview').innerHTML='<table>'+header(['Parça','Delik tipi','X (mm)','Y (mm)','Çap','Derinlik'])+'<tbody>'+drillRows.map(r=>`<tr><td>${r.part}</td><td>${r.type}</td><td>${r.x}</td><td>${r.y}</td><td>${r.diameter}</td><td>${r.depth}</td></tr>`).join('')+'</tbody></table><p class="hint">Ön koordinat şablonudur; menteşe marka/modeli ve bağlantı sistemi teknik çizimiyle teyit edin.</p>';
+}
+$('drillCsv').onclick=()=>{createDrills();csv('mutfak-pro-delik-koordinatlari.csv',[['Parça','Delik tipi','X mm','Y mm','Çap mm','Derinlik mm'],...drillRows.map(r=>[r.part,r.type,r.x,r.y,r.diameter,r.depth])]);};
+$('drillDxf').onclick=()=>{createDrills();let circles=drillRows.map(r=>({x:r.x,y:r.y,r:r.diameter/2}));downloadText('mutfak-pro-montaj-delik-sablonu.dxf',dxfString([],circles),'application/dxf');};
+const prevGenerate=generate;
+generate=function(){prevGenerate();build3D();drawPlan();if($('drillPreview'))createDrills();};
+$('layout').addEventListener('change',()=>{generate()});
+['width','leftRun','rightRun','baseH','baseD','upperH','upperD','topT','moduleW','hingeCup','hingeEdge','hingeInset','minifixEdge'].forEach(id=>$(id)?.addEventListener('change',()=>{if(parts.length)generate()}));
+window.addEventListener('resize',()=>{if(renderer3d&&camera3d){let h=$('preview').clientHeight||430;renderer3d.setSize($('preview').clientWidth,h);camera3d.aspect=$('preview').clientWidth/h;camera3d.updateProjectionMatrix();renderer3d.render(scene3d,camera3d)}});
+
+</script></body></html>
